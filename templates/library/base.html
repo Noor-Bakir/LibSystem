@@ -1,530 +1,181 @@
-{% load static %}
-
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-
-    <title>{% block title %}نظام إدارة المكتبة{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}ركن الثقافة{% endblock %} | ركن الثقافة</title>
 
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#14232d">
+    <meta name="theme-color" content="#0b4d40">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="المكتبة">
+    <meta name="apple-mobile-web-app-title" content="ركن الثقافة">
     <link rel="apple-touch-icon" href="{% static 'library/icons/icon-192.png' %}">
     <link rel="icon" type="image/png" href="{% static 'library/icons/icon-192.png' %}">
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
 
     <style>
-
-        html,
+        :root {
+            --brand: #0b4d40; --accent: #0b6a55; --gold: #b8861f;
+            --bg: #f2f5f4; --line: #d5dedb; --ink-2: #4b5c57;
+        }
         body {
-            min-height: 100%;
+            margin: 0; background: var(--bg); color: #14201d;
+            font-family: "IBM Plex Sans Arabic", Tahoma, "Segoe UI", sans-serif;
+            padding-bottom: env(safe-area-inset-bottom);
         }
+        .main-navbar { background: var(--brand); padding-top: env(safe-area-inset-top); }
+        .main-navbar .navbar-brand { font-family: "Reem Kufi", Tahoma, sans-serif; font-size: 1.4rem; font-weight: 700; }
+        .main-navbar .navbar-brand::after { content: ""; display: block; width: 28px; height: 2px; background: var(--gold); margin-top: 1px; }
+        .main-container { width: 92%; max-width: 1000px; margin: 0 auto; padding: 18px 0 28px; }
 
-        body {
-            margin: 0;
-            font-family: Arial, Tahoma, sans-serif;
+        .content-panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+        .btn-primary, .bg-primary { background-color: var(--accent) !important; border-color: var(--accent) !important; }
+        .text-primary { color: var(--accent) !important; }
+        a { color: var(--accent); }
 
-            background-image:
-                linear-gradient(
-                    rgba(0, 0, 0, 0.22),
-                    rgba(0, 0, 0, 0.22)
-                ),
-                url("{% static 'library/library-bg.jpg' %}");
-
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-
-            color: #111;
+        .brand-banner {
+            border-radius: 18px; padding: 18px; color: #fff; margin-bottom: 14px; background-color: var(--brand);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 48 48'%3E%3Cpath d='M24 3l5 11 11-5-5 11 11 5-11 5 5 11-11-5-5 11-5-11-11 5 5-11-11-5 11-5-5-11 11 5z' fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1'/%3E%3C/svg%3E");
         }
+        .brand-banner h1 { font-family: "Reem Kufi", Tahoma, sans-serif; font-size: 1.9rem; margin: 0; }
+        .brand-banner h1::after { content: ""; display: block; width: 44px; height: 3px; border-radius: 3px; background: var(--gold); margin-top: 6px; }
+        .brand-banner p { margin: 8px 0 0; opacity: .88; }
 
-        /* شريط الموقع */
-        .main-navbar {
-            background: rgba(20, 35, 45, 0.96);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-            padding-top: env(safe-area-inset-top);
-        }
+        .book-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+        .book-num { flex: none; min-width: 54px; height: 62px; padding: 0 6px; border-radius: 4px 10px 10px 4px; background: var(--brand); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Reem Kufi", sans-serif; font-weight: 700; font-size: 1.2rem; line-height: 1.1; box-shadow: inset 4px 0 0 rgba(0,0,0,.18); }
+        .book-num small { font-family: "IBM Plex Sans Arabic", sans-serif; font-weight: 400; font-size: .62rem; opacity: .85; }
+        .book-body { min-width: 0; flex: 1; }
+        .book-title { font-weight: 600; overflow-wrap: anywhere; color: #14201d; text-decoration: none; }
+        .book-sub { color: var(--ink-2); font-size: .88rem; overflow-wrap: anywhere; }
 
-        .main-navbar .navbar-brand {
-            font-size: 1.25rem;
-            font-weight: bold;
-        }
+        .pill { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #e8eeec; color: var(--ink-2); white-space: nowrap; }
+        .pill.ok { background: #dff3e8; color: #17724a; }
+        .pill.warn { background: #fbecc8; color: #8a5a00; }
+        .pill.bad { background: #fde4e1; color: #b42318; }
 
-        /* أزرار الشريط العلوي */
-        .nav-btn {
-            border-radius: 8px;
-            font-size: 0.9rem;
-        }
+        .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; height: 100%; }
+        .stat b { display: block; font-size: 1.9rem; font-family: "Reem Kufi", sans-serif; line-height: 1.15; }
+        .stat span { color: var(--ink-2); font-size: .85rem; }
+        .stat.alert b { color: #b42318; }
 
-        /* الحاوية الرئيسية */
-        .main-container {
-            width: 86%;
-            max-width: 1180px;
-            margin: 0 auto;
-            padding-top: 25px;
-            padding-bottom: 35px;
-        }
+        .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .nav-pills .nav-link { color: var(--ink-2); }
+        .nav-pills .nav-link.active { background: var(--accent); color: #fff; }
 
-        /* صندوق المحتوى */
-        .content-panel {
-            background: rgba(255, 255, 255, 0.88);
-            border: 1px solid rgba(255, 255, 255, 0.75);
-            border-radius: 15px;
+        .main-footer { background: var(--brand); color: #fff; text-align: center; padding: 13px; margin-top: 10px; }
 
-            box-shadow:
-                0 8px 30px rgba(0, 0, 0, 0.18);
+        .bottom-nav { display: none; }
+        #installBtn { display: none; }
 
-            backdrop-filter: blur(2px);
-            padding: 22px;
-        }
-
-        /* عنوان الترحيب */
-        .welcome-title {
-            text-align: center;
-            color: white;
-
-            font-weight: bold;
-            font-size: 2rem;
-
-            text-shadow:
-                0 2px 5px rgba(0, 0, 0, 0.75);
-
-            margin-bottom: 4px;
-        }
-
-        .welcome-subtitle {
-            text-align: center;
-            color: white;
-
-            font-size: 0.95rem;
-
-            text-shadow:
-                0 1px 4px rgba(0, 0, 0, 0.8);
-
-            margin-bottom: 18px;
-        }
-
-        /* شريط البحث */
-        .home-search {
-            max-width: 720px;
-            margin: 0 auto 18px auto;
-        }
-
-        .home-search .form-control {
-            border-radius: 8px 0 0 8px;
-            border: none;
-            height: 42px;
-        }
-
-        .home-search .btn {
-            border-radius: 0 8px 8px 0;
-            min-width: 70px;
-        }
-
-        /* عنوان القسم */
-        .section-title {
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-
-        /* بطاقة الكتاب */
-        .book-card {
-            background: rgba(255, 255, 255, 0.94);
-            border: 1px solid #ddd;
-
-            border-radius: 10px;
-
-            overflow: hidden;
-
-            height: 100%;
-
-            box-shadow:
-                0 3px 10px rgba(0, 0, 0, 0.10);
-
-            transition: 0.2s;
-        }
-
-        .book-card:hover {
-            transform: translateY(-3px);
-
-            box-shadow:
-                0 7px 18px rgba(0, 0, 0, 0.18);
-        }
-
-        /* محتوى بطاقة الكتاب */
-        .book-card-body {
-            min-height: 130px;
-            padding: 14px;
-        }
-
-        .book-title {
-            font-size: 1.05rem;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .book-info {
-            font-size: 0.88rem;
-            margin-bottom: 6px;
-        }
-
-        /* أزرار بطاقة الكتاب */
-        .book-card-footer {
-            background: rgba(248, 249, 250, 0.95);
-            border-top: 1px solid #ddd;
-
-            padding: 9px;
-
-            display: flex;
-            justify-content: flex-start;
-            gap: 7px;
-        }
-
-        /* صفحة التفاصيل */
-        .detail-panel {
-            background: rgba(255, 255, 255, 0.94);
-            border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-        }
-
-        /* بطاقات لوحة التحكم */
-        .dashboard-card {
-            border: none;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-        }
-
-        /* الجداول */
-        .table-container {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .table {
-            margin-bottom: 0;
-        }
-
-        /* الفوتر */
-        .main-footer {
-            background: rgba(20, 35, 45, 0.96);
-            color: white;
-
-            text-align: center;
-
-            padding: 13px;
-
-            margin-top: 25px;
-        }
-
-        /* شريط التنقل السفلي (للجوال فقط) */
-        .bottom-nav {
-            display: none;
-        }
-
-        /* زر تثبيت التطبيق */
-        #installBtn {
-            display: none;
-        }
-
-        /* الهواتف */
         @media (max-width: 768px) {
-
-            /* background-attachment: fixed غير مدعوم جيداً على الجوال */
-            body {
-                background-attachment: scroll;
-                padding-bottom: calc(64px + env(safe-area-inset-bottom));
-            }
-
-            .main-container {
-                width: 94%;
-                padding-top: 15px;
-            }
-
-            .content-panel {
-                padding: 13px;
-            }
-
-            .welcome-title {
-                font-size: 1.5rem;
-            }
-
-            .book-card-body {
-                min-height: auto;
-            }
-
-            /* أهداف لمس أكبر */
-            .btn {
-                min-height: 40px;
-            }
-
-            .btn-sm {
-                min-height: 36px;
-                display: inline-flex;
-                align-items: center;
-            }
-
-            /* منع تكبير iOS التلقائي عند التركيز على الحقول */
-            input,
-            select,
-            textarea,
-            .form-control {
-                font-size: 16px !important;
-            }
-
-            .main-footer {
-                margin-bottom: 0;
-            }
-
-            .bottom-nav {
-                display: flex;
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                z-index: 1030;
-
-                background: rgba(20, 35, 45, 0.98);
-                border-top: 1px solid rgba(255, 255, 255, 0.12);
-
-                padding-bottom: env(safe-area-inset-bottom);
-            }
-
-            .bottom-nav a {
-                flex: 1;
-                text-align: center;
-                color: #cfd8dc;
-                text-decoration: none;
-
-                padding: 8px 2px;
-                font-size: 0.72rem;
-                line-height: 1.3;
-            }
-
-            .bottom-nav a .icon {
-                display: block;
-                font-size: 1.25rem;
-            }
-
-            .bottom-nav a.active {
-                color: #ffc107;
-            }
+            body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+            .main-container { width: 94%; padding-top: 12px; }
+            .content-panel { padding: 13px; }
+            .btn { min-height: 40px; }
+            input, select, textarea, .form-control, .form-select { font-size: 16px !important; }
+            .bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1030; background: var(--brand); border-top: 1px solid rgba(255,255,255,.12); padding-bottom: env(safe-area-inset-bottom); }
+            .bottom-nav a { flex: 1; text-align: center; color: #cfe3de; text-decoration: none; padding: 8px 2px; font-size: .72rem; line-height: 1.3; }
+            .bottom-nav a .icon { display: block; font-size: 1.2rem; }
+            .bottom-nav a.active { color: #f0c36a; }
         }
-
     </style>
 </head>
 
-
 <body>
+{% with url=request.resolver_match.url_name %}
 
-    <!-- الشريط العلوي -->
     <nav class="navbar navbar-dark navbar-expand-md main-navbar">
         <div class="container">
+            <a class="navbar-brand" href="{% url 'book_list' %}">ركن الثقافة</a>
 
-            <a class="navbar-brand" href="/">
-                📚 مكتبة الجامعة
-            </a>
-
-            <button class="navbar-toggler d-md-none"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#topNav"
-                    aria-controls="topNav"
-                    aria-expanded="false"
-                    aria-label="القائمة">
+            <button class="navbar-toggler d-md-none" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#topNav" aria-controls="topNav" aria-expanded="false" aria-label="القائمة">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="topNav">
+                <div class="d-flex flex-column flex-md-row gap-2 align-items-stretch align-items-md-center me-md-auto mt-3 mt-md-0 mb-2 mb-md-0">
+                    <button id="installBtn" type="button" class="btn btn-warning btn-sm">⬇ تثبيت التطبيق</button>
 
-                <div class="d-flex flex-column flex-md-row gap-2 align-items-stretch align-items-md-center ms-md-auto mt-3 mt-md-0 mb-2 mb-md-0">
-
-                    <button id="installBtn"
-                            type="button"
-                            class="btn btn-warning btn-sm nav-btn">
-                        ⬇ تثبيت التطبيق
-                    </button>
-
-                    <a href="/search/"
-                       class="btn btn-outline-light btn-sm nav-btn">
-                        🔍 بحث
-                    </a>
+                    <a href="{% url 'book_list' %}" class="btn btn-outline-light btn-sm">📚 الفهرس</a>
 
                     {% if user.is_authenticated %}
-
                         {% if user.is_staff %}
-                        <a href="/dashboard/"
-                           class="btn btn-outline-info btn-sm nav-btn">
-                            📊 لوحة التحكم
-                        </a>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-info btn-sm">📊 لوحة التحكم</a>
+                            <a href="{% url 'loans_manage' %}" class="btn btn-outline-info btn-sm">🔁 الإعارات</a>
+                            <a href="{% url 'members_manage' %}" class="btn btn-outline-info btn-sm">👥 الأعضاء</a>
+                            <a href="{% url 'book_add' %}" class="btn btn-outline-warning btn-sm">＋ كتاب</a>
+                        {% else %}
+                            <a href="{% url 'my_books' %}" class="btn btn-outline-warning btn-sm">📖 كتبي</a>
                         {% endif %}
-
-                        <a href="/my-books/"
-                           class="btn btn-outline-warning btn-sm nav-btn">
-                            📖 كتبي
-                        </a>
-
-                        <span class="text-white small">
-                            👤 {{ user.username }}
-                        </span>
-
-                        <a href="/logout/"
-                           class="btn btn-outline-danger btn-sm nav-btn">
-                            خروج
-                        </a>
-
+                        <span class="text-white small">👤 {{ user.get_full_name|default:user.username }}</span>
+                        <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">خروج</a>
                     {% else %}
-
-                        <a href="/login/"
-                           class="btn btn-outline-light btn-sm nav-btn">
-                            دخول
-                        </a>
-
-                        <a href="/register/"
-                           class="btn btn-success btn-sm nav-btn">
-                            حساب جديد
-                        </a>
-
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">دخول</a>
+                        <a href="{% url 'register' %}" class="btn btn-success btn-sm">حساب جديد</a>
                     {% endif %}
-
                 </div>
-
             </div>
         </div>
     </nav>
 
-
-    <!-- المحتوى -->
     <main class="main-container">
-
         {% if messages %}
             {% for message in messages %}
-
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm"
-                     role="alert">
-
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
                     {{ message }}
-
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert">
-                    </button>
-
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
                 </div>
-
             {% endfor %}
         {% endif %}
 
-        {% block content %}
-        {% endblock %}
-
+        {% block content %}{% endblock %}
     </main>
 
+    <footer class="main-footer"><small>ركن الثقافة · مكتبة الجامع</small></footer>
 
-    <!-- الفوتر -->
-    <footer class="main-footer">
-        <small>
-            نظام إدارة مكتبة جامعية © 2026
-        </small>
-    </footer>
-
-
-    <!-- شريط التنقل السفلي للجوال -->
     <nav class="bottom-nav" aria-label="التنقل السريع">
-
-        <a href="/" class="{% if request.path == '/' %}active{% endif %}">
-            <span class="icon">🏠</span>
-            الرئيسية
-        </a>
-
-        <a href="/search/" class="{% if request.path == '/search/' %}active{% endif %}">
-            <span class="icon">🔍</span>
-            بحث
-        </a>
-
+        <a href="{% url 'book_list' %}" class="{% if url == 'book_list' or url == 'book_detail' %}active{% endif %}"><span class="icon">📚</span>الفهرس</a>
         {% if user.is_authenticated %}
-
-        <a href="/my-books/" class="{% if request.path == '/my-books/' %}active{% endif %}">
-            <span class="icon">📖</span>
-            كتبي
-        </a>
-
             {% if user.is_staff %}
-            <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
-                <span class="icon">📊</span>
-                التحكم
-            </a>
+                <a href="{% url 'dashboard' %}" class="{% if url == 'dashboard' %}active{% endif %}"><span class="icon">📊</span>التحكم</a>
+                <a href="{% url 'loans_manage' %}" class="{% if url == 'loans_manage' %}active{% endif %}"><span class="icon">🔁</span>الإعارات</a>
+                <a href="{% url 'members_manage' %}" class="{% if url == 'members_manage' or url == 'member_detail' %}active{% endif %}"><span class="icon">👥</span>الأعضاء</a>
+            {% else %}
+                <a href="{% url 'my_books' %}" class="{% if url == 'my_books' %}active{% endif %}"><span class="icon">📖</span>كتبي</a>
             {% endif %}
-
-        <a href="/logout/">
-            <span class="icon">🚪</span>
-            خروج
-        </a>
-
+            <a href="{% url 'logout' %}"><span class="icon">🚪</span>خروج</a>
         {% else %}
-
-        <a href="/login/" class="{% if request.path == '/login/' %}active{% endif %}">
-            <span class="icon">🔐</span>
-            دخول
-        </a>
-
-        <a href="/register/" class="{% if request.path == '/register/' %}active{% endif %}">
-            <span class="icon">👤</span>
-            حساب جديد
-        </a>
-
+            <a href="{% url 'login' %}" class="{% if url == 'login' %}active{% endif %}"><span class="icon">🔐</span>دخول</a>
+            <a href="{% url 'register' %}" class="{% if url == 'register' %}active{% endif %}"><span class="icon">👤</span>حساب جديد</a>
         {% endif %}
-
     </nav>
 
+{% endwith %}
 
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
-    </script>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // تسجيل الـ Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {
-                navigator.serviceWorker.register('/sw.js', { scope: '/' })
-                    .catch(function (err) { console.warn('SW:', err); });
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
             });
         }
-
-        // زر "تثبيت التطبيق" (أندرويد / كروم)
         var deferredPrompt = null;
         var installBtn = document.getElementById('installBtn');
-
         window.addEventListener('beforeinstallprompt', function (e) {
-            e.preventDefault();
-            deferredPrompt = e;
-            installBtn.style.display = 'inline-flex';
+            e.preventDefault(); deferredPrompt = e; installBtn.style.display = 'inline-flex';
         });
-
         installBtn.addEventListener('click', function () {
             if (!deferredPrompt) return;
             deferredPrompt.prompt();
-            deferredPrompt.userChoice.then(function () {
-                deferredPrompt = null;
-                installBtn.style.display = 'none';
-            });
+            deferredPrompt.userChoice.then(function () { deferredPrompt = null; installBtn.style.display = 'none'; });
         });
-
-        window.addEventListener('appinstalled', function () {
-            installBtn.style.display = 'none';
-        });
+        window.addEventListener('appinstalled', function () { installBtn.style.display = 'none'; });
     </script>
-
 </body>
 </html>

@@ -1,93 +1,64 @@
 {% extends 'library/base.html' %}
 
-{% block title %}
-كتبي المستعارة
-{% endblock %}
-
+{% block title %}كتبي{% endblock %}
 
 {% block content %}
 
-<div class="content-panel">
+<h1 class="h4 mb-3">📖 كتبي</h1>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+{% if not approved %}
+    <div class="alert alert-warning">حسابك بانتظار موافقة أمين المكتبة. بعد الموافقة تستطيع استعارة حتى {{ max_loans }} كتب.</div>
+{% endif %}
 
-        <h2 class="mb-0">
-            📖 كتبي المستعارة
-        </h2>
-
-        <a
-            href="/"
-            class="btn btn-secondary btn-sm">
-            المكتبة
-        </a>
-
-    </div>
-
-
-    {% if borrowings %}
-
-    <div class="table-container">
-
-        <table class="table table-bordered table-hover align-middle">
-
-            <thead class="table-dark">
-
-                <tr>
-                    <th>الكتاب</th>
-                    <th>المؤلف</th>
-                    <th>تاريخ الاستعارة</th>
-                    <th>إجراء</th>
-                </tr>
-
-            </thead>
-
-
-            <tbody>
-
-                {% for b in borrowings %}
-
-                <tr>
-
-                    <td>
-                        {{ b.book.title }}
-                    </td>
-
-                    <td>
-                        {{ b.book.author }}
-                    </td>
-
-                    <td>
-                        {{ b.borrow_date|date:"Y-m-d" }}
-                    </td>
-
-                    <td>
-
-                        <a
-                            href="/borrowing/{{ b.pk }}/return/"
-                            class="btn btn-success btn-sm">
-                            ↩ إرجاع
-                        </a>
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    {% else %}
-
-    <div class="alert alert-info">
-        لا توجد كتب مستعارة حالياً.
-    </div>
-
-    {% endif %}
-
+<div class="content-panel mb-3">
+    <h2 class="h6">قيد الإعارة ({{ active|length }} من {{ max_loans }})</h2>
+    {% for l in active %}
+        <div class="book-card mb-2">
+            <div class="book-num"><small>رقم</small>{{ l.book.number|default:"—" }}</div>
+            <div class="book-body">
+                <a class="book-title" href="{% url 'book_detail' l.book.pk %}">{{ l.book.title }}</a>
+                {% if l.book.author %}<div class="book-sub">{{ l.book.author }}</div>{% endif %}
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                    <span class="small text-muted">استعرته {{ l.borrow_date|date:"Y/m/d" }}</span>
+                    {% if l.is_overdue %}
+                        <span class="pill bad">متأخر {{ l.days_late }} يوم</span>
+                    {% elif l.days_left is not None %}
+                        <span class="pill {% if l.days_left <= 2 %}warn{% else %}ok{% endif %}">
+                            {% if l.days_left == 0 %}يستحق اليوم{% else %}يتبقى {{ l.days_left }} يوم{% endif %}
+                        </span>
+                    {% endif %}
+                    <span class="me-auto"></span>
+                    <form method="post" action="{% url 'return_book' l.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-success" type="submit">إرجاع الكتاب</button>
+                    </form>
+                </div>
+                <div class="small text-muted mt-1">موعد الإرجاع: {{ l.due_date|date:"Y/m/d" }}</div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted mb-0">ليس لديك كتب مُعارة. <a href="{% url 'book_list' %}">تصفّح الفهرس</a></p>
+    {% endfor %}
 </div>
+
+{% if history %}
+<div class="content-panel">
+    <h2 class="h6">سجل إعاراتي</h2>
+    <div class="table-container">
+        <table class="table mb-0">
+            <thead><tr><th>الكتاب</th><th>من</th><th>إلى</th></tr></thead>
+            <tbody>
+            {% for l in history %}
+                <tr>
+                    <td><a href="{% url 'book_detail' l.book.pk %}">{{ l.book.title }}</a></td>
+                    <td>{{ l.borrow_date|date:"Y/m/d" }}</td>
+                    <td>{{ l.return_date|date:"Y/m/d" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
 
 {% endblock %}

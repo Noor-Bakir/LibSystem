@@ -1,250 +1,97 @@
 {% extends 'library/base.html' %}
 
-{% block title %}
-لوحة تحكم المسؤول
-{% endblock %}
-
+{% block title %}لوحة التحكم{% endblock %}
 
 {% block content %}
 
-<div class="content-panel">
+<h1 class="h4 mb-3">📊 لوحة أمين المكتبة</h1>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="row g-2 mb-3">
+    <div class="col-6 col-md-3"><div class="stat"><b>{{ titles }}</b><span>عنوان</span></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><b>{{ copies }}</b><span>نسخة في المكتبة</span></div></div>
+    <div class="col-6 col-md-3"><a href="{% url 'loans_manage' %}" class="text-decoration-none text-reset"><div class="stat"><b>{{ on_loan }}</b><span>قيد الإعارة</span></div></a></div>
+    <div class="col-6 col-md-3"><a href="{% url 'loans_manage' %}?f=overdue" class="text-decoration-none text-reset"><div class="stat {% if overdue_count %}alert{% endif %}"><b>{{ overdue_count }}</b><span>إعارة متأخرة</span></div></a></div>
+    <div class="col-6 col-md-3"><a href="{% url 'members_manage' %}" class="text-decoration-none text-reset"><div class="stat"><b>{{ members }}</b><span>عضو</span></div></a></div>
+    <div class="col-6 col-md-3"><a href="{% url 'members_manage' %}?f=pending" class="text-decoration-none text-reset"><div class="stat {% if pending_count %}alert{% endif %}"><b>{{ pending_count }}</b><span>بانتظار الموافقة</span></div></a></div>
+</div>
 
-        <h2 class="mb-0">
-            📊 لوحة التحكم
-        </h2>
+{% if pending_members %}
+<div class="content-panel mb-3">
+    <h2 class="h6">طلبات الانضمام</h2>
+    {% for m in pending_members %}
+        <div class="d-flex flex-wrap align-items-center gap-2 py-2 border-bottom">
+            <div>
+                <a href="{% url 'member_detail' m.pk %}">{{ m.get_full_name|default:m.username }}</a>
+                <span class="small text-muted" dir="ltr">{{ m.profile.phone|default:"" }}</span>
+            </div>
+            <span class="me-auto"></span>
+            <form method="post" action="{% url 'member_approve' m.pk %}?next={% url 'dashboard' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-success" type="submit">موافقة</button>
+            </form>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
 
-        <a
-            href="/"
-            class="btn btn-secondary btn-sm">
-            العودة للمكتبة
-        </a>
+<div class="content-panel mb-3">
+    <h2 class="h6">الإعارات المتأخرة</h2>
+    {% if overdue_loans %}
+        <div class="table-container">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>الكتاب</th><th>العضو</th><th>الهاتف</th><th>التأخر</th><th></th></tr></thead>
+                <tbody>
+                {% for l in overdue_loans %}
+                    <tr>
+                        <td><a href="{% url 'book_detail' l.book.pk %}">{{ l.book.title }}</a></td>
+                        <td><a href="{% url 'member_detail' l.user.pk %}">{{ l.user.get_full_name|default:l.user.username }}</a></td>
+                        <td dir="ltr" class="text-end">{{ l.user.profile.phone|default:"" }}</td>
+                        <td><span class="pill bad">{{ l.days_late }} يوم</span></td>
+                        <td>
+                            <form method="post" action="{% url 'admin_return' l.pk %}?next={% url 'dashboard' %}">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-success" type="submit">تسجيل الإرجاع</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">لا توجد إعارات متأخرة.</p>
+    {% endif %}
+</div>
 
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="content-panel h-100">
+            <h2 class="h6">آخر الإعارات</h2>
+            {% for l in recent %}
+                <div class="py-2 border-bottom small">
+                    <a href="{% url 'book_detail' l.book.pk %}">{{ l.book.title }}</a>
+                    · {{ l.user.get_full_name|default:l.user.username }}
+                    · {{ l.borrow_date|date:"Y/m/d" }}
+                    {% if l.returned %}<span class="pill ok">أُرجع</span>{% elif l.is_overdue %}<span class="pill bad">متأخر</span>{% else %}<span class="pill warn">قيد الإعارة</span>{% endif %}
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">لا توجد إعارات بعد.</p>
+            {% endfor %}
+        </div>
     </div>
-
-
-    <!-- الإحصائيات -->
-
-    <div class="row g-3 mb-4">
-
-        <div class="col-lg-3 col-md-6">
-
-            <div class="card dashboard-card text-white bg-primary">
-
-                <div class="card-body text-center">
-
-                    <h2>
-                        {{ total_books }}
-                    </h2>
-
-                    <p class="mb-0">
-                        إجمالي الكتب
-                    </p>
-
+    <div class="col-12 col-lg-5">
+        <div class="content-panel h-100">
+            <h2 class="h6">الأكثر استعارة</h2>
+            {% for t in top_books %}
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <a href="{% url 'book_detail' t.book__id %}">{{ t.book__title }}</a>
+                    <span class="pill">{{ t.n }}</span>
                 </div>
-
-            </div>
-
+            {% empty %}
+                <p class="text-muted mb-0">ستظهر هنا بعد أولى الإعارات.</p>
+            {% endfor %}
         </div>
-
-
-        <div class="col-lg-3 col-md-6">
-
-            <div class="card dashboard-card text-white bg-success">
-
-                <div class="card-body text-center">
-
-                    <h2>
-                        {{ available_books }}
-                    </h2>
-
-                    <p class="mb-0">
-                        كتب متوفرة
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="col-lg-3 col-md-6">
-
-            <div class="card dashboard-card text-white bg-danger">
-
-                <div class="card-body text-center">
-
-                    <h2>
-                        {{ borrowed_books }}
-                    </h2>
-
-                    <p class="mb-0">
-                        كتب مستعارة حالياً
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="col-lg-3 col-md-6">
-
-            <div class="card dashboard-card text-white bg-warning">
-
-                <div class="card-body text-center">
-
-                    <h2>
-                        {{ total_borrowings }}
-                    </h2>
-
-                    <p class="mb-0">
-                        إجمالي سجلات الاستعارة
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
     </div>
-
-
-    <!-- سجل الاستعارات -->
-
-    <div class="card border-0 shadow-sm">
-
-        <div class="card-header bg-dark text-white">
-
-            <h5 class="mb-0">
-                📋 سجل الاستعارات
-            </h5>
-
-        </div>
-
-
-        <div class="card-body">
-
-            {% if recent_borrowings %}
-
-            <div class="table-container">
-
-                <table class="table table-hover align-middle">
-
-                    <thead>
-
-                        <tr>
-
-                            <th>الكتاب</th>
-                            <th>المستخدم</th>
-                            <th>تاريخ الاستعارة</th>
-                            <th>تاريخ الإرجاع</th>
-                            <th>الحالة</th>
-                            <th>الإجراء</th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        {% for b in recent_borrowings %}
-
-                        <tr>
-
-                            <td>
-                                {{ b.book.title }}
-                            </td>
-
-                            <td>
-                                {{ b.user.username }}
-                            </td>
-
-                            <td>
-                                {{ b.borrow_date|date:"Y-m-d" }}
-                            </td>
-
-                            <td>
-
-                                {% if b.return_date %}
-
-                                    {{ b.return_date|date:"Y-m-d" }}
-
-                                {% else %}
-
-                                    -
-
-                                {% endif %}
-
-                            </td>
-
-
-                            <td>
-
-                                {% if b.returned %}
-
-                                    <span class="badge bg-success">
-                                        مُرجع
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="badge bg-danger">
-                                        مستعار
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-
-                            <td>
-
-                                {% if b.returned %}
-
-                                    <a
-                                        href="/borrowing/{{ b.pk }}/delete/"
-                                        class="btn btn-danger btn-sm">
-                                        حذف السجل
-                                    </a>
-
-                                {% else %}
-
-                                    <span class="text-muted">
-                                        غير متاح
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-            {% else %}
-
-                <div class="alert alert-info mb-0">
-                    لا توجد استعارات بعد.
-                </div>
-
-            {% endif %}
-
-        </div>
-
-    </div>
-
 </div>
 
 {% endblock %}

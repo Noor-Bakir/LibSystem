@@ -1,0 +1,86 @@
+{% extends 'library/base.html' %}
+
+{% block title %}{{ member.get_full_name|default:member.username }}{% endblock %}
+
+{% block content %}
+
+<div class="content-panel mb-3">
+    <div class="d-flex flex-wrap align-items-start gap-2">
+        <div>
+            <h1 class="h4 mb-1">{{ member.get_full_name|default:member.username }}</h1>
+            <div class="small text-muted" dir="ltr" style="text-align:right">{{ member.username }}</div>
+            <div class="mt-1" dir="ltr" style="text-align:right">{{ profile.phone|default:"لا يوجد هاتف" }}</div>
+            <div class="small text-muted mt-1">انضم في {{ member.date_joined|date:"Y/m/d" }}</div>
+        </div>
+        <span class="me-auto"></span>
+        <div>
+            {% if not member.is_active %}<span class="pill bad">موقوف</span>
+            {% elif profile.approved %}<span class="pill ok">عضو</span>
+            {% else %}<span class="pill warn">بانتظار الموافقة</span>{% endif %}
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        {% if member.is_active and not profile.approved %}
+            <form method="post" action="{% url 'member_approve' member.pk %}?next={{ request.path }}">
+                {% csrf_token %}
+                <button class="btn btn-success" type="submit">الموافقة على العضوية</button>
+            </form>
+        {% endif %}
+        <form method="post" action="{% url 'member_toggle' member.pk %}?next={{ request.path }}">
+            {% csrf_token %}
+            <button class="btn {% if member.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                {% if member.is_active %}إيقاف الحساب{% else %}تفعيل الحساب{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="content-panel mb-3">
+    <h2 class="h6">الكتب التي عنده ({{ active|length }})</h2>
+    {% for l in active %}
+        <div class="d-flex flex-wrap align-items-center gap-2 py-2 border-bottom">
+            <a href="{% url 'book_detail' l.book.pk %}">{{ l.book.title }}</a>
+            <span class="small text-muted">الإرجاع {{ l.due_date|date:"Y/m/d" }}</span>
+            {% if l.is_overdue %}<span class="pill bad">متأخر {{ l.days_late }} يوم</span>{% endif %}
+            <span class="me-auto"></span>
+            <form method="post" action="{% url 'admin_return' l.pk %}?next={{ request.path }}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-success" type="submit">تسجيل الإرجاع</button>
+            </form>
+        </div>
+    {% empty %}
+        <p class="text-muted mb-0">لا توجد كتب مُعارة لديه.</p>
+    {% endfor %}
+</div>
+
+{% if history %}
+<div class="content-panel mb-3">
+    <h2 class="h6">سجل الإعارات</h2>
+    <div class="table-container">
+        <table class="table mb-0">
+            <thead><tr><th>الكتاب</th><th>من</th><th>إلى</th></tr></thead>
+            <tbody>
+            {% for l in history %}
+                <tr>
+                    <td><a href="{% url 'book_detail' l.book.pk %}">{{ l.book.title }}</a></td>
+                    <td>{{ l.borrow_date|date:"Y/m/d" }}</td>
+                    <td>{{ l.return_date|date:"Y/m/d" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="content-panel">
+    <h2 class="h6">ملاحظات الأمين (لا يراها العضو)</h2>
+    <form method="post">
+        {% csrf_token %}
+        <textarea name="notes" class="form-control mb-2" rows="3" maxlength="2000" aria-label="ملاحظات">{{ profile.notes }}</textarea>
+        <button class="btn btn-primary btn-sm" type="submit">حفظ الملاحظات</button>
+    </form>
+</div>
+
+{% endblock %}
