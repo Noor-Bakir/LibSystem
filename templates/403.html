@@ -1,0 +1,11 @@
+{% extends 'library/base.html' %}
+
+{% block title %}غير مسموح{% endblock %}
+
+{% block content %}
+<div class="content-panel text-center py-5">
+    <h1 class="h4 mb-2">🔒 هذه الصفحة لأمين المكتبة فقط</h1>
+    <p class="text-muted mb-3">ليست لديك صلاحية لفتحها.</p>
+    <a href="{% url 'book_list' %}" class="btn btn-primary">العودة إلى الفهرس</a>
+</div>
+{% endblock %}

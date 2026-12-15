@@ -1,0 +1,61 @@
+{% extends 'library/base.html' %}
+
+{% block title %}إدارة الإعارات{% endblock %}
+
+{% block content %}
+
+<h1 class="h4 mb-3">🔁 إدارة الإعارات</h1>
+
+<ul class="nav nav-pills mb-3 flex-nowrap overflow-auto">
+    <li class="nav-item"><a class="nav-link {% if f == 'active' %}active{% endif %}" href="?f=active{% if q %}&q={{ q|urlencode }}{% endif %}">قيد الإعارة ({{ counts.active }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if f == 'overdue' %}active{% endif %}" href="?f=overdue{% if q %}&q={{ q|urlencode }}{% endif %}">متأخرة ({{ counts.overdue }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if f == 'returned' %}active{% endif %}" href="?f=returned{% if q %}&q={{ q|urlencode }}{% endif %}">مُرجَعة ({{ counts.returned }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if f == 'all' %}active{% endif %}" href="?f=all{% if q %}&q={{ q|urlencode }}{% endif %}">الكل ({{ counts.all }})</a></li>
+</ul>
+
+<form method="get" class="input-group mb-3">
+    <input type="hidden" name="f" value="{{ f }}">
+    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="ابحث باسم الكتاب أو العضو" aria-label="بحث">
+    <button class="btn btn-primary" type="submit">بحث</button>
+</form>
+
+<div class="content-panel">
+    <div class="table-container">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>الكتاب</th><th>العضو</th><th>الاستعارة</th><th>الإرجاع</th><th></th></tr></thead>
+            <tbody>
+            {% for l in page_obj %}
+                <tr>
+                    <td><a href="{% url 'book_detail' l.book.pk %}">{{ l.book.title }}</a></td>
+                    <td><a href="{% url 'member_detail' l.user.pk %}">{{ l.user.get_full_name|default:l.user.username }}</a></td>
+                    <td>{{ l.borrow_date|date:"Y/m/d" }}</td>
+                    <td>
+                        {% if l.returned %}
+                            <span class="pill ok">أُرجع {{ l.return_date|date:"Y/m/d" }}</span>
+                        {% else %}
+                            {{ l.due_date|date:"Y/m/d" }}
+                            {% if l.is_overdue %}<span class="pill bad">متأخر {{ l.days_late }} يوم</span>{% endif %}
+                        {% endif %}
+                    </td>
+                    <td class="text-nowrap">
+                        {% if l.returned %}
+                            <a class="btn btn-sm btn-outline-danger" href="{% url 'borrowing_delete' l.pk %}">حذف السجل</a>
+                        {% else %}
+                            <form method="post" action="{% url 'admin_return' l.pk %}?next=/manage/loans/?f={{ f }}" class="d-inline">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-success" type="submit">تسجيل الإرجاع</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">لا توجد سجلات.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include 'library/_pagination.html' %}
+
+{% endblock %}

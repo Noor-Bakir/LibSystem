@@ -1,0 +1,7 @@
+{% if book.is_available %}
+    <span class="pill ok">متاح {{ book.copies_available }} من {{ book.quantity }}</span>
+{% elif not book.available %}
+    <span class="pill">غير متاح للإعارة</span>
+{% else %}
+    <span class="pill bad">مُعار حالياً</span>
+{% endif %}

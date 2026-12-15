@@ -1,165 +1,66 @@
 {% extends 'library/base.html' %}
 
-{% block title %}
-مكتبة الجامعة
-{% endblock %}
-
+{% block title %}فهرس الكتب{% endblock %}
 
 {% block content %}
 
-<!-- الترحيب -->
-<div class="text-center mb-3">
+<section class="brand-banner">
+    <h1>ركن الثقافة</h1>
+    <p>فهرس كتب مكتبة الجامع. ابحث، وتعرّف على حالة كل كتاب.</p>
+</section>
 
-    <h1 class="welcome-title">
-        مرحباً بك في مكتبة الجامعة 📖
-    </h1>
-
-    <p class="welcome-subtitle">
-        اكتشف الكتب المتوفرة واستعر ما يناسبك
-    </p>
-
-</div>
-
-
-<!-- البحث -->
-<div class="home-search">
-
-    <form method="GET"
-          action="/search/">
-
-        <div class="input-group">
-
-            <input
-                type="text"
-                name="q"
-                class="form-control"
-                placeholder="ابحث عن كتاب بالعنوان أو المؤلف..."
-            >
-
-            <button
-                class="btn btn-primary"
-                type="submit">
-                🔍 بحث
-            </button>
-
-        </div>
-
-    </form>
-
-</div>
-
-
-<!-- قائمة الكتب -->
-<div class="content-panel">
-
-    <div class="d-flex justify-content-between align-items-center mb-3">
-
-        <h2 class="section-title mb-0">
-            📚 قائمة الكتب
-        </h2>
-
-        {% if user.is_staff %}
-        <a href="/book/add/"
-           class="btn btn-success btn-sm">
-            + إضافة كتاب
-        </a>
-        {% endif %}
-
+<form method="get" action="{% url 'book_list' %}" class="mb-3">
+    <div class="input-group mb-2">
+        <input type="search" name="q" value="{{ q }}" class="form-control" autocomplete="off"
+               placeholder="ابحث بالعنوان أو المؤلف أو دار النشر أو رقم الكتاب" aria-label="بحث">
+        <button class="btn btn-primary" type="submit">بحث</button>
     </div>
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="available" value="1" id="onlyAvail"
+               {% if only_available %}checked{% endif %} onchange="this.form.submit()">
+        <label class="form-check-label" for="onlyAvail">المتاح للإعارة فقط</label>
+    </div>
+</form>
 
+<div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+    <span>{{ page_obj.paginator.count }} كتاباً{% if q %} لنتيجة «{{ q }}»{% endif %}</span>
+    {% if q or only_available %}<a href="{% url 'book_list' %}">مسح التصفية</a>{% endif %}
+</div>
 
-    <div class="row g-3">
+{% if user.is_authenticated and not user.is_staff and not can_borrow %}
+    <div class="alert alert-warning">حسابك بانتظار موافقة أمين المكتبة. تستطيع تصفّح الفهرس الآن، وتفتح الاستعارة بعد الموافقة.</div>
+{% endif %}
 
-        {% for book in books %}
-
-        <div class="col-lg-4 col-md-6">
-
-            <div class="book-card">
-
-                <div class="book-card-body">
-
-                    <div class="book-title">
-                        {{ book.title }}
-                    </div>
-
-                    <div class="book-info">
-                        <strong>المؤلف:</strong>
-                        {{ book.author }}
-                    </div>
-
-                    <div class="book-info">
-                        <strong>عدد النسخ المتاحة:</strong>
-                        {{ book.quantity }}
-                    </div>
-
-                    <div class="book-info">
-
-                        <strong>الحالة:</strong>
-
-                        {% if book.available and book.quantity > 0 %}
-
-                            <span class="badge bg-success">
-                                متوفر
-                            </span>
-
-                        {% else %}
-
-                            <span class="badge bg-danger">
-                                غير متوفر
-                            </span>
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-
-                <div class="book-card-footer">
-
-                    <a
-                        href="/book/{{ book.pk }}/"
-                        class="btn btn-primary btn-sm">
-                        تفاصيل
-                    </a>
-
-
-                    {% if user.is_staff %}
-
-                    <a
-                        href="/book/{{ book.pk }}/edit/"
-                        class="btn btn-warning btn-sm">
-                        تعديل
-                    </a>
-
-                    <a
-                        href="/book/{{ book.pk }}/delete/"
-                        class="btn btn-danger btn-sm">
-                        حذف
-                    </a>
-
-                    {% endif %}
-
-                </div>
-
+{% for book in page_obj %}
+    <article class="book-card">
+        <div class="book-num"><small>رقم</small>{{ book.number|default:"—" }}</div>
+        <div class="book-body">
+            <a class="book-title" href="{% url 'book_detail' book.pk %}">{{ book.title }}</a>
+            {% if book.author %}<div class="book-sub">{{ book.author }}</div>{% endif %}
+            {% if book.publisher %}<div class="book-sub">دار {{ book.publisher }}</div>{% endif %}
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                {% include 'library/_status_pill.html' %}
+                <span class="me-auto"></span>
+                {% if book.id in my_book_ids %}
+                    <span class="pill warn">لديك هذا الكتاب</span>
+                {% elif can_borrow and book.is_available %}
+                    <form method="post" action="{% url 'borrow_book' book.pk %}?next={% url 'my_books' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-primary">استعارة</button>
+                    </form>
+                {% endif %}
+                {% if user.is_staff %}
+                    <a href="{% url 'book_edit' book.pk %}" class="btn btn-sm btn-outline-secondary">تعديل</a>
+                {% endif %}
             </div>
-
         </div>
-
-        {% empty %}
-
-        <div class="col-12 text-center">
-
-            <p class="text-muted mb-0">
-                لا توجد كتب حالياً.
-            </p>
-
-        </div>
-
-        {% endfor %}
-
+    </article>
+{% empty %}
+    <div class="content-panel text-center text-muted py-5">
+        {% if q or only_available %}لا يوجد كتاب يطابق بحثك. جرّب كلمة أقصر.{% else %}لا توجد كتب بعد.{% endif %}
     </div>
+{% endfor %}
 
-</div>
+{% include 'library/_pagination.html' %}
 
 {% endblock %}

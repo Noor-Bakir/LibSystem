@@ -1,0 +1,61 @@
+{% extends 'library/base.html' %}
+
+{% block title %}إدارة الأعضاء{% endblock %}
+
+{% block content %}
+
+<h1 class="h4 mb-3">👥 الأعضاء</h1>
+
+<ul class="nav nav-pills mb-3 flex-nowrap overflow-auto">
+    <li class="nav-item"><a class="nav-link {% if f == 'all' %}active{% endif %}" href="?f=all{% if q %}&q={{ q|urlencode }}{% endif %}">الكل ({{ counts.all }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if f == 'pending' %}active{% endif %}" href="?f=pending{% if q %}&q={{ q|urlencode }}{% endif %}">بانتظار الموافقة ({{ counts.pending }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if f == 'blocked' %}active{% endif %}" href="?f=blocked{% if q %}&q={{ q|urlencode }}{% endif %}">الموقوفون ({{ counts.blocked }})</a></li>
+</ul>
+
+<form method="get" class="input-group mb-3">
+    <input type="hidden" name="f" value="{{ f }}">
+    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="ابحث بالاسم أو اسم المستخدم أو الهاتف" aria-label="بحث">
+    <button class="btn btn-primary" type="submit">بحث</button>
+</form>
+
+<div class="content-panel">
+    <div class="table-container">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>العضو</th><th>الهاتف</th><th>الإعارات</th><th>الحالة</th><th></th></tr></thead>
+            <tbody>
+            {% for m in page_obj %}
+                <tr>
+                    <td>
+                        <a href="{% url 'member_detail' m.pk %}">{{ m.get_full_name|default:m.username }}</a>
+                        <div class="small text-muted" dir="ltr" style="text-align:right">{{ m.username }}</div>
+                    </td>
+                    <td dir="ltr" class="text-end">{{ m.profile.phone|default:"" }}</td>
+                    <td>
+                        {{ m.active_loans }}
+                        {% if m.overdue_loans %}<span class="pill bad">{{ m.overdue_loans }} متأخر</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if not m.is_active %}<span class="pill bad">موقوف</span>
+                        {% elif m.profile.approved %}<span class="pill ok">عضو</span>
+                        {% else %}<span class="pill warn">بانتظار الموافقة</span>{% endif %}
+                    </td>
+                    <td class="text-nowrap">
+                        {% if m.is_active and not m.profile.approved %}
+                            <form method="post" action="{% url 'member_approve' m.pk %}?next=/manage/members/?f={{ f }}" class="d-inline">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-success" type="submit">موافقة</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">لا يوجد أعضاء.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include 'library/_pagination.html' %}
+
+{% endblock %}

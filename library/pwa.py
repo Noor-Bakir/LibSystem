@@ -2,22 +2,22 @@ from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.templatetags.static import static
 
-CACHE_VERSION = 'library-v1'
+CACHE_VERSION = 'library-v2'
 
 
 def manifest(request):
     data = {
-        "name": "مكتبة الجامعة",
-        "short_name": "المكتبة",
-        "description": "نظام إدارة مكتبة جامعية - استعارة وبحث عن الكتب",
+        "name": "ركن الثقافة",
+        "short_name": "ركن الثقافة",
+        "description": "مكتبة الجامع: فهرس الكتب والاستعارة",
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait",
         "dir": "rtl",
         "lang": "ar",
-        "background_color": "#14232d",
-        "theme_color": "#14232d",
+        "background_color": "#0b4d40",
+        "theme_color": "#0b4d40",
         "icons": [
             {"src": static("library/icons/icon-192.png"), "sizes": "192x192",
              "type": "image/png", "purpose": "any maskable"},
