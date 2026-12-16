@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>{% block title %}ركن الثقافة{% endblock %} | ركن الثقافة</title>
+    <title>{% block title %}الرّكن الثّقافي{% endblock %} | الرّكن الثّقافي</title>
 
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json">
@@ -11,7 +11,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="ركن الثقافة">
+    <meta name="apple-mobile-web-app-title" content="الرّكن الثّقافي">
     <link rel="apple-touch-icon" href="{% static 'library/icons/icon-192.png' %}">
     <link rel="icon" type="image/png" href="{% static 'library/icons/icon-192.png' %}">
 
@@ -91,7 +91,7 @@
 
     <nav class="navbar navbar-dark navbar-expand-md main-navbar">
         <div class="container">
-            <a class="navbar-brand" href="{% url 'book_list' %}">ركن الثقافة</a>
+            <a class="navbar-brand" href="{% url 'book_list' %}">الرّكن الثّقافي</a>
 
             <button class="navbar-toggler d-md-none" type="button" data-bs-toggle="collapse"
                     data-bs-target="#topNav" aria-controls="topNav" aria-expanded="false" aria-label="القائمة">
@@ -137,7 +137,7 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="main-footer"><small>ركن الثقافة · مكتبة الجامع</small></footer>
+    <footer class="main-footer"><small>الرّكن الثّقافي · مكتبة جامع المنيرة</small></footer>
 
     <nav class="bottom-nav" aria-label="التنقل السريع">
         <a href="{% url 'book_list' %}" class="{% if url == 'book_list' or url == 'book_detail' %}active{% endif %}"><span class="icon">📚</span>الفهرس</a>
